@@ -97,6 +97,11 @@ func (m *Manager) PrepareWorkspaceDir(name, requestedPath string) (string, error
 	return target, nil
 }
 
+// HasWindowsDrivePrefix reports whether p begins with a Windows drive designator such as "C:" or "c:".
+func HasWindowsDrivePrefix(p string) bool {
+	return len(p) >= 2 && ((p[0] >= 'a' && p[0] <= 'z') || (p[0] >= 'A' && p[0] <= 'Z')) && p[1] == ':'
+}
+
 // ResolveSafePath strictly validates that targetPath is inside workspaceRoot.
 // Returns (absoluteResolvedPath, normalizedRelativePathWithForwardSlashes, error).
 func ResolveSafePath(workspaceRoot, targetPath string) (string, string, error) {
@@ -121,6 +126,11 @@ func ResolveSafePath(workspaceRoot, targetPath string) (string, string, error) {
 		if p == ".." {
 			return "", "", ErrPathTraversal
 		}
+	}
+
+	// HasWindowsDrivePrefix check: reject Windows drive-letter paths (e.g., "C:\Windows\win.ini") even on non-Windows hosts.
+	if filepath.VolumeName(trimmed) == "" && HasWindowsDrivePrefix(trimmed) {
+		return "", "", ErrPathTraversal
 	}
 
 	var candidateAbs string

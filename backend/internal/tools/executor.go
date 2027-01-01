@@ -392,13 +392,13 @@ func ValidateAndNormalizeCommand(workspaceRoot, command string, args []string) (
 			}
 		}
 		// Reject volume names (C:\...) or rooted paths (/etc/..., \Windows\...) in non-flag arguments or flag values
-		if filepath.VolumeName(trimmedArg) != "" || strings.HasPrefix(trimmedArg, "/") || strings.HasPrefix(trimmedArg, `\`) {
+		if filepath.VolumeName(trimmedArg) != "" || workspace.HasWindowsDrivePrefix(trimmedArg) || strings.HasPrefix(trimmedArg, "/") || strings.HasPrefix(trimmedArg, `\`) {
 			return "", nil, fmt.Errorf("%w: outside-workspace or absolute path in argument %q", ErrUnauthorizedCommand, arg)
 		}
 		if strings.Contains(trimmedArg, "=") {
 			parts := strings.SplitN(trimmedArg, "=", 2)
 			val := parts[1]
-			if filepath.VolumeName(val) != "" || strings.HasPrefix(val, "/") || strings.HasPrefix(val, `\`) || strings.Contains(val, "..") {
+			if filepath.VolumeName(val) != "" || workspace.HasWindowsDrivePrefix(val) || strings.HasPrefix(val, "/") || strings.HasPrefix(val, `\`) || strings.Contains(val, "..") {
 				return "", nil, fmt.Errorf("%w: outside-workspace path in flag %q", ErrUnauthorizedCommand, arg)
 			}
 		}
